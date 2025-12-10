@@ -100,32 +100,32 @@ $vcredists = [ordered] @{
 	"https://aka.ms/vs/17/release/vc_redist.x64.exe" = @("2015+-x64", $modernArgs)
 	"https://aka.ms/vs/17/release/vc_redist.x86.exe" = @("2015+-x86", $modernArgs)
 }
-foreach ($a in $vcredists.GetEnumerator()) {
-	$vcName = $a.Value[0]
-	$vcArgs = $a.Value[1]
-	$vcUrl = $a.Name
-	$vcExePath = "$tempDir\vcredist-$vcName.exe"
+# foreach ($a in $vcredists.GetEnumerator()) {
+# 	$vcName = $a.Value[0]
+# 	$vcArgs = $a.Value[1]
+# 	$vcUrl = $a.Name
+# 	$vcExePath = "$tempDir\vcredist-$vcName.exe"
 
-	# curl is faster than Invoke-WebRequest
-	Write-Output "Downloading and installing Visual C++ Runtime $vcName..."
-	& curl.exe -LSs "$vcUrl" -o "$vcExePath" $timeouts
+# 	# curl is faster than Invoke-WebRequest
+# 	Write-Output "Downloading and installing Visual C++ Runtime $vcName..."
+# 	& curl.exe -LSs "$vcUrl" -o "$vcExePath" $timeouts
 
-	if ($vcArgs -match ":") {
-		$msiDir = "$tempDir\vcredist-$vcName"
-		Start-Process -FilePath $vcExePath -ArgumentList "$vcArgs`"$msiDir`"" -Wait -WindowStyle Hidden
+# 	if ($vcArgs -match ":") {
+# 		$msiDir = "$tempDir\vcredist-$vcName"
+# 		Start-Process -FilePath $vcExePath -ArgumentList "$vcArgs`"$msiDir`"" -Wait -WindowStyle Hidden
 
-		$msiPaths = (Get-ChildItem -Path $msiDir -Filter *.msi -EA 0).FullName
-		if (!$msiPaths) {
-			Write-Output "Failed to extract MSI for $vcName, not installing."
-		} else {
-			$msiPaths | ForEach-Object {
-				Start-Process -FilePath "msiexec.exe" -ArgumentList "/log `"$msiDir\logfile.log`" /i `"$_`" $msiArgs" -WindowStyle Hidden
-			}
-		}
-	} else {
-		Start-Process -FilePath $vcExePath -ArgumentList $vcArgs -Wait -WindowStyle Hidden
-	}
-}
+# 		$msiPaths = (Get-ChildItem -Path $msiDir -Filter *.msi -EA 0).FullName
+# 		if (!$msiPaths) {
+# 			Write-Output "Failed to extract MSI for $vcName, not installing."
+# 		} else {
+# 			$msiPaths | ForEach-Object {
+# 				Start-Process -FilePath "msiexec.exe" -ArgumentList "/log `"$msiDir\logfile.log`" /i `"$_`" $msiArgs" -WindowStyle Hidden
+# 			}
+# 		}
+# 	} else {
+# 		Start-Process -FilePath $vcExePath -ArgumentList $vcArgs -Wait -WindowStyle Hidden
+# 	}
+# }
 
 # NanaZip
 function Install7Zip {
