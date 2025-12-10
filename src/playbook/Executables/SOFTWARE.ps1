@@ -54,7 +54,7 @@ if ($Firefox) {
 	& curl.exe -LSs "https://download.mozilla.org/?product=firefox-latest-ssl&os=$firefoxArch&lang=en-US" -o "$tempDir\firefox.exe" $timeouts
 	Write-Output "Installing Firefox..."
 	Start-Process -FilePath "$tempDir\firefox.exe" -WindowStyle Hidden -ArgumentList '/S /ALLUSERS=1' -Wait
-	
+
 	Remove-TempDirectory
 	exit
 }
@@ -105,7 +105,7 @@ foreach ($a in $vcredists.GetEnumerator()) {
 	$vcArgs = $a.Value[1]
 	$vcUrl = $a.Name
 	$vcExePath = "$tempDir\vcredist-$vcName.exe"
-	
+
 	# curl is faster than Invoke-WebRequest
 	Write-Output "Downloading and installing Visual C++ Runtime $vcName..."
 	& curl.exe -LSs "$vcUrl" -o "$vcExePath" $timeouts
@@ -113,7 +113,7 @@ foreach ($a in $vcredists.GetEnumerator()) {
 	if ($vcArgs -match ":") {
 		$msiDir = "$tempDir\vcredist-$vcName"
 		Start-Process -FilePath $vcExePath -ArgumentList "$vcArgs`"$msiDir`"" -Wait -WindowStyle Hidden
-		
+
 		$msiPaths = (Get-ChildItem -Path $msiDir -Filter *.msi -EA 0).FullName
 		if (!$msiPaths) {
 			Write-Output "Failed to extract MSI for $vcName, not installing."
@@ -141,22 +141,22 @@ function Install7Zip {
 $githubApi = Invoke-RestMethod "https://api.github.com/repos/M2Team/NanaZip/releases/latest" -EA 0
 $assets = $githubApi.Assets.browser_download_url | Select-String ".xml", ".msixbundle" | Select-Object -Unique -First 2
 function InstallNanaZip {
-	Write-Output "Downloading NanaZip..."	
-	$path = New-Item "$tempDir\nanazip" -ItemType Directory
-	$assets | ForEach-Object {
-		$filename = $_ -split '/' | Select-Object -Last 1
-		Write-Output "Downloading '$filename'..."
-		& curl.exe -LSs $_ -o "$path\$filename" $timeouts
-	}
-
-	Write-Output "Installing NanaZip..."	
 	try {
+		Write-Output "Downloading NanaZip..."
+		$path = New-Item "$tempDir\nanazip" -ItemType Directory
+		$assets | ForEach-Object {
+			$filename = $_ -split '/' | Select-Object -Last 1
+			Write-Output "Downloading '$filename'..."
+			& curl.exe -LSs $_ -o "$path\$filename" $timeouts
+		}
+
+		Write-Output "Installing NanaZip..."
 		$appxArgs = @{
 			"PackagePath" = (Get-ChildItem $path -Filter "*.msixbundle" | Select-Object -First 1).FullName
 			"LicensePath" = (Get-ChildItem $path -Filter "*.xml" | Select-Object -First 1).FullName
 		}
 		Add-AppxProvisionedPackage -Online @appxArgs | Out-Null
-		
+
 		Write-Output "Installed NanaZip!"
 	} catch {
 		Write-Error "Failed to install NanaZip! Getting 7-Zip instead. $_"
